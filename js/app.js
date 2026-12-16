@@ -3469,7 +3469,7 @@
     if (!_mgrs) { stLoad(); return `<section class="view">${head}<div class="dash-card"><p class="muted">계정 목록을 불러오는 중…</p></div></section>`; }
     const me = (() => { try { return localStorage.getItem(WHO_KEY) || ""; } catch (e) { return ""; } })();
     const rows = _mgrs.map((m, i) => `<div class="st-row">
-        <div class="st-who"><b>${esc(m.name) || "(이름 없음)"}</b><span>${m.id ? esc(m.id) : "아이디 없음 · 비밀번호로만 로그인"}${m.name === me ? " · 나" : ""}</span></div>
+        <div class="st-who"><b>${esc(m.name) || "(이름 없음)"}</b><span>비밀번호 <code class="st-pin">${esc(m.pin) || "(없음)"}</code>${m.name === me ? " · 나" : ""}</span></div>
         <span class="st-role st-role--${m.role === "관리자" ? "admin" : m.role === "가드너" ? "crew" : "mgr"}">${esc(m.role)}</span>
         <span class="st-date">${stDay(m.updated)}</span>
         <div class="st-acts"><select class="st-rolesel" aria-label="${esc(m.name)} 역할" onchange="GARDEN.settingsRole(${i}, this.value)">${ROLES.map(([r]) => `<option ${r === m.role ? "selected" : ""}>${r}</option>`).join("")}</select>
@@ -3479,21 +3479,20 @@
     return `<section class="view">${head}
       <div class="st-roles">${ROLES.map(([r, d]) => `<div><b>${r}</b><span>${d}</span></div>`).join("")}</div>
       <div class="st-list">
-        <div class="st-row st-row--h"><span>이름 · 아이디</span><span>역할</span><span>마지막 변경</span><span></span></div>
+        <div class="st-row st-row--h"><span>이름 · 비밀번호</span><span>역할</span><span>마지막 변경</span><span></span></div>
         ${rows || `<div class="st-row"><span class="muted">등록된 계정이 없어요. 아래에서 추가해 주세요.</span></div>`}
       </div>
       <div class="dash-card st-add">
         <div class="card-head"><h3>계정 추가</h3></div>
         <div class="gform">
-          <div class="fld-row"><label class="fld"><span>이름 *</span><input id="st_name" placeholder="예: 김가든" autocomplete="off"/></label>
-            <label class="fld"><span>아이디 (로그인 아이디) *</span><input id="st_id" placeholder="예: garden01 또는 이메일" autocomplete="off"/></label></div>
+          <div class="fld-row"><label class="fld"><span>이름 *</span><input id="st_name" placeholder="예: 김가든" autocomplete="off"/></label></div>
           <div class="fld-row"><label class="fld"><span>비밀번호 * (4자 이상)</span><input id="st_pw" type="password" autocomplete="new-password"/></label>
             <label class="fld"><span>비밀번호 확인 *</span><input id="st_pw2" type="password" autocomplete="new-password"/></label></div>
           <div class="st-radios" role="radiogroup" aria-label="역할">${ROLES.map(([r], j) => `<label><input type="radio" name="st_role" value="${r}" ${j === 1 ? "checked" : ""}/> ${r}</label>`).join("")}</div>
         </div>
         <div class="st-foot"><button class="btn btn--primary btn--sm" onclick="GARDEN.settingsAdd()">계정 만들기</button>
           <button class="btn btn--sm" onclick="GARDEN.settingsReload()">↻ 다시 불러오기</button></div>
-        <p class="fld-note">저장하면 바로 로그인에 쓸 수 있어요. 비밀번호는 시트(managers 탭)에 저장돼요.</p>
+        <p class="fld-note">저장하면 바로 비밀번호로 로그인할 수 있어요(아이디 없음). 비밀번호는 시트(managers 탭)에 저장돼요.</p>
       </div>
     </section>`;
   }
@@ -5029,14 +5028,13 @@
     settingsAdd() {
       const v = (id) => { const el = document.getElementById(id); return el ? el.value.trim() : ""; };
       const bad = (id, msg) => { const n = document.getElementById(id); if (n) { n.focus(); n.style.borderColor = "var(--red)"; } toast(msg, true); };
-      const name = v("st_name"), id = v("st_id"), pw = v("st_pw"), pw2 = v("st_pw2");
+      const name = v("st_name"), pw = v("st_pw"), pw2 = v("st_pw2");
       const roleEl = document.querySelector('input[name="st_role"]:checked'), role = roleEl ? roleEl.value : "담당자";
       if (!name) return bad("st_name", "이름을 넣어 주세요");
-      if (!id) return bad("st_id", "아이디를 넣어 주세요");
-      if (_mgrs.some((m) => m.id && m.id.toLowerCase() === id.toLowerCase())) return bad("st_id", "이미 있는 아이디예요");
       if (pw.length < 4) return bad("st_pw", "비밀번호는 4자 이상이에요");
       if (pw !== pw2) return bad("st_pw2", "비밀번호 확인이 달라요");
-      _mgrs.push({ name, id, pin: pw, role, updated: issueTodayStr() });
+      if (_mgrs.some((m) => m.pin === pw) || pw === entryPw()) return bad("st_pw", "이미 쓰는 비밀번호예요(비밀번호만으로 로그인해요)");
+      _mgrs.push({ name, id: "", pin: pw, role, updated: issueTodayStr() });
       stSave(); app.innerHTML = views.settings(); toast(`${name} 계정을 만들었어요 ✓`);
     },
     settingsRole(i, role) {
@@ -5652,15 +5650,13 @@
     g.innerHTML = `
       <div class="gate__card" id="gate_card">
         <div class="gate__brand"><img class="gate__icon" src="favicon.svg" alt=""/><span>AGIT GARDEN</span></div>
-        <p class="gate__sub">아이디와 비밀번호를 입력하세요</p>
-        <input class="gate__input" id="gate_id" type="text" placeholder="아이디 (없으면 비워 두세요)" autocomplete="username" autocapitalize="off"/>
+        <p class="gate__sub">비밀번호를 입력하세요</p>
         <input class="gate__input" id="gate_pw" type="password" placeholder="비밀번호" autocomplete="current-password"/>
         <button class="btn btn--primary gate__btn" id="gate_btn">입장</button>
         <p class="gate__err" id="gate_err"></p>
       </div>`;
     document.body.appendChild(g);
     const input = document.getElementById("gate_pw");
-    const idInput = document.getElementById("gate_id");
     const err = document.getElementById("gate_err");
     const card = document.getElementById("gate_card");
     const mgrP = loadManagers();
@@ -5676,22 +5672,20 @@
       card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
     };
     const submit = () => {
-      const pin = (input.value || "").trim(), id = (idInput.value || "").trim().toLowerCase();
+      const pin = (input.value || "").trim();
       if (!pin) return;
       const master = entryPw();
-      if (master && pin === master && !id) { enter("관리자", "관리자"); return; }
+      if (master && pin === master) { enter("관리자", "관리자"); return; }
       err.textContent = "확인 중…";
       mgrP.then((mgrs) => {
         const list = normalizeMgrs(mgrs);
-        // 아이디를 넣으면 아이디+비밀번호, 비우면 비밀번호만(아이디 없는 예전 계정)
-        const mgr = id ? list.find((m) => m.id.toLowerCase() === id && m.pin === pin) : list.find((m) => m.pin === pin);
+        const mgr = list.find((m) => m.pin === pin); // 비밀번호만으로 로그인
         if (mgr) enter(mgr.name, mgr.role); else fail();
       });
     };
     document.getElementById("gate_btn").addEventListener("click", submit);
     input.addEventListener("keydown", (e) => { if (e.key === "Enter") submit(); });
-    idInput.addEventListener("keydown", (e) => { if (e.key === "Enter") input.focus(); });
-    idInput.focus();
+    input.focus();
   }
 
   /* ---------- boot ---------- */

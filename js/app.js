@@ -96,15 +96,42 @@
     const d = new Date();
     return `${d.getMonth() + 1}월 ${d.getDate()}일 ${WX_DOW[d.getDay()]}요일`;
   }
-  // 대시보드 첫머리 : GROW LAB 간판 일러스트(새싹이 자라고 두더지 펭귄이 움직임) + 인사
+  // 대시보드 첫머리 : GROW LAB 간판 일러스트 (분필로 글씨가 써지고 새싹이 자라고, 두더지 펭귄이 움직이고, 비 오면 물방울)
+  let _glT0 = 0, _glKind = "";
+  function glKindOf(code) {
+    if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95) return "rain";
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return "snow";
+    return "";
+  }
+  function glWeather(code) {
+    _glKind = glKindOf(code);
+    const b = document.querySelector(".gl-band");
+    if (b) { if (_glKind) b.dataset.wx = _glKind; else delete b.dataset.wx; }
+  }
+  function glWeatherFx() {
+    let rain = "", snow = "";
+    for (let i = 0; i < 46; i++) {
+      const x = (i * 41 + (i % 3) * 23) % 1900, d = (0.8 + (i % 5) * 0.12).toFixed(2), t = (-((i * 37) % 17) / 10).toFixed(1);
+      rain += `<line class="gl-drop" x1="0" y1="0" x2="-12" y2="44" stroke="#4a90d0" stroke-width="5" stroke-linecap="round" opacity=".7" style="--x:${x}px;--d:${d}s;--t:${t}s"/>`;
+    }
+    for (let i = 0; i < 44; i++) {
+      const x = (i * 43 + (i % 4) * 31) % 1800, d = (7 + (i % 6)).toFixed(1), t = (-((i * 53) % 90) / 10).toFixed(1), r = (5 + (i % 5) * 1.5).toFixed(1);
+      snow += `<circle class="gl-flake" r="${r}" fill="#fff" stroke="#c7d7e6" stroke-width="1" opacity=".9" style="--x:${x}px;--d:${d}s;--t:${t}s"/>`;
+    }
+    return `<g class="gl-rain">${rain}</g><g class="gl-snow">${snow}</g>`;
+  }
   function dashHello() {
     const who = currentUser(), nm = who && who.indexOf("링키지랩") < 0 ? `, ${esc(who)}님` : "";
     const open = dashIssueStats().open;
+    if (!_glT0) _glT0 = Date.now();
+    const skip = ((Date.now() - _glT0) / 1000).toFixed(2); // 다시 그려져도 글씨 쓰기가 처음부터 반복되지 않게
+    const wc = wxCache(), kind = wc && wc.cur ? glKindOf(wc.cur.weather_code) : _glKind;
     const star = (c, x, y) => `<path class="gl-spk ${c}" transform="translate(${x} ${y})" fill="#fff4b8" d="M0-8L2-2 8 0 2 2 0 8-2 2-8 0-2-2Z"/>`;
     return `<div class="gl-hero">
-      <div class="gl-band"><div class="gl-stage">
-        <img class="gl-bg" src="img/growlab/banner-clean.webp?v=20261218a" width="1800" height="750" alt="GROW LAB by Linkagelab">
+      <div class="gl-band"${kind ? ` data-wx="${kind}"` : ""} style="--gl-skip:${skip}s"><div class="gl-stage">
+        <img class="gl-bg" src="img/growlab/banner-blank.webp?v=20261218b" width="1800" height="750" alt="GROW LAB by Linkagelab">
         <svg class="gl-fx" viewBox="0 0 1800 750" aria-hidden="true">
+          <image class="gl-letters" href="img/growlab/letters.webp?v=20261218b" x="553" y="104" width="694" height="109"/>
           <g class="gl-mole"><image href="img/growlab/mole.webp?v=20261218a" x="345" y="340" width="345" height="410"/>
             <path class="gl-glint" d="M614 506C620 512 620 520 614 526C608 520 608 512 614 506Z" fill="#fff"/></g>
           <image class="gl-peng" href="img/growlab/penguin.webp?v=20261218a" x="1137" y="396" width="308" height="354"/>
@@ -114,6 +141,8 @@
             <path class="gl-leaf gl-leaf--r" d="M0 -9C3 -17 13 -25 24 -23C23 -13 12 -8 0 -9Z" fill="#6bb33c" stroke="#fbf7e8" stroke-width="2.4" stroke-linejoin="round"/>
           </g></g>
           ${star("", 746, 84)}${star("gl-spk--2", 812, 80)}${star("gl-spk--3", 778, 60)}
+          <g class="gl-chalk"><rect x="-6" y="-64" width="12" height="64" rx="4" fill="#fbf7e8" stroke="#cfc8ac" stroke-width="2"/><rect x="-6" y="-18" width="12" height="18" rx="4" fill="#fff"/></g>
+          ${glWeatherFx()}
         </svg>
       </div></div>
       <div class="page-head dash-hello gl-hello">
@@ -265,6 +294,7 @@
     const body = document.getElementById("wxBody");
     if (!body || !cur) return;
     const [ico, label] = wxCode(cur.weather_code);
+    glWeather(cur.weather_code);
     const t = Math.round(cur.temperature_2m);
     const f = Math.round(cur.apparent_temperature);
     body.innerHTML = `
@@ -4318,6 +4348,9 @@
       document.body.appendChild(_toastEl);
     }
     _toastEl.textContent = msg;
+    if (!err && /✓/.test(msg) && !/삭제/.test(msg)) { // 저장, 완료 : 새싹이 톡 올라와요
+      _toastEl.insertAdjacentHTML("afterbegin", `<svg class="toast__sp" viewBox="0 0 24 24" aria-hidden="true"><path class="st" d="M12 22V12" stroke="#3f6b3a" stroke-width="2.4" stroke-linecap="round" fill="none"/><path class="sl sl1" d="M12 13C12 8 8 5 3 5c0 5 3 8 9 8Z" fill="#8fc96e" stroke="#2f5a2c" stroke-width="1.5" stroke-linejoin="round"/><path class="sl sr" d="M12 11c0-4 3-7 8-7 0 4-2.5 7-8 7Z" fill="#b5dd96" stroke="#2f5a2c" stroke-width="1.5" stroke-linejoin="round"/></svg>`);
+    }
     _toastEl.classList.toggle("toast--err", !!err);
     _toastEl.classList.add("is-on");
     clearTimeout(_toastT);

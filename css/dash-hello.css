@@ -133,26 +133,18 @@
 @media (prefers-reduced-motion: reduce) {
   .gl-letters { clip-path: none; }
   .gl-chalk { display: none; }
+  .gl-sub { opacity: 1; }
   .toast__sp * { animation: none !important; }
 }
 
 
-/* 날씨 배너 : 비, 눈, 폭염 일러스트로 부드럽게 바뀌어요. 로고 뒤 새싹은 날씨 배너에서도 뿅 올라와요 */
+/* 날씨 배너 : 비, 눈, 폭염 일러스트로 부드럽게 바뀌어요. 칠판은 메인 배너만, 날씨 배너는 칠판 없이 글자 로고만 써져요 */
 .gl-wx { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .9s ease; pointer-events: none; }
 .gl-band[data-wx] .gl-wx { opacity: 1; }
-.gl-band[data-wx] .gl-dflt { display: none; }
-.gl-band:not([data-wx]) .gl-wxspr { display: none; }
-.gl-pop  { transform-origin: 1297px 133px; animation: glPop 12s cubic-bezier(.3,1.5,.5,1) calc(.8s - var(--gl-skip, 0s)) infinite both; }
-.gl-sway2 { transform-origin: 1297px 133px; animation: glSway 3.8s ease-in-out infinite alternate; }
-@keyframes glPop {
-  0%, 3% { transform: scale(0, 0); }
-  8% { transform: scale(1.18, 1.38); }
-  11% { transform: scale(.94, .9); }
-  14%, 93% { transform: scale(1, 1); }
-  96% { transform: scale(1.06, .9); }
-  100% { transform: scale(0, 0); }
-}
-@media (prefers-reduced-motion: reduce) { .gl-pop, .gl-sway2 { animation: none; } }
+.gl-band[data-wx] .gl-chars, .gl-band[data-wx] .gl-signg { display: none; }
+.gl-band:not([data-wx]) .gl-logog { display: none; }
+.gl-sub { opacity: 0; animation: glFade .7s ease calc(2.9s - var(--gl-skip, 0s)) both; }
+@keyframes glFade { from { opacity: 0; } to { opacity: 1; } }
 
 /* 라이트 테마 : 대시보드 바탕을 연한 민트로 */
 :root[data-theme="light"] .main:has(.gl-hero) { --bg: #eaf3e5; --line-soft: #d3e3cc; background: var(--bg); }

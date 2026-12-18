@@ -96,15 +96,34 @@
     const d = new Date();
     return `${d.getMonth() + 1}월 ${d.getDate()}일 ${WX_DOW[d.getDay()]}요일`;
   }
-  // 대시보드 첫머리 — 채용 키트처럼 링키지랩 캐릭터(두두·페피)가 인사
+  // 대시보드 첫머리 : GROW LAB 간판 일러스트(새싹이 자라고 두더지 펭귄이 움직임) + 인사
   function dashHello() {
-    return `<div class="page-head dash-hello">
-            <div>
-              <p class="eyebrow">Overview · ${dashToday()}</p>
-              <h2>운영 대시보드</h2>
-            </div>
-            <img class="dash-hello__logo" src="img/linkage-lab-arc.png" alt="LINKAGE LAB" width="418" height="164">
-          </div>`;
+    const who = currentUser(), nm = who && who.indexOf("링키지랩") < 0 ? `, ${esc(who)}님` : "";
+    const open = dashIssueStats().open;
+    const star = (c, x, y) => `<path class="gl-spk ${c}" transform="translate(${x} ${y})" fill="#fff4b8" d="M0-8L2-2 8 0 2 2 0 8-2 2-8 0-2-2Z"/>`;
+    return `<div class="gl-hero">
+      <div class="gl-band"><div class="gl-stage">
+        <img class="gl-bg" src="img/growlab/banner-clean.webp?v=20261218a" width="1800" height="750" alt="GROW LAB by Linkagelab">
+        <svg class="gl-fx" viewBox="0 0 1800 750" aria-hidden="true">
+          <g class="gl-mole"><image href="img/growlab/mole.webp?v=20261218a" x="345" y="340" width="345" height="410"/>
+            <path class="gl-glint" d="M614 506C620 512 620 520 614 526C608 520 608 512 614 506Z" fill="#fff"/></g>
+          <image class="gl-peng" href="img/growlab/penguin.webp?v=20261218a" x="1137" y="396" width="308" height="354"/>
+          <g transform="translate(778 107)"><g class="gl-sway">
+            <path class="gl-stem" d="M0 1V-11" stroke="#fbf7e8" stroke-width="3.4" stroke-linecap="round" fill="none"/>
+            <path class="gl-leaf gl-leaf--l" d="M0 -9C-3 -17 -13 -25 -24 -23C-23 -13 -12 -8 0 -9Z" fill="#6bb33c" stroke="#fbf7e8" stroke-width="2.4" stroke-linejoin="round"/>
+            <path class="gl-leaf gl-leaf--r" d="M0 -9C3 -17 13 -25 24 -23C23 -13 12 -8 0 -9Z" fill="#6bb33c" stroke="#fbf7e8" stroke-width="2.4" stroke-linejoin="round"/>
+          </g></g>
+          ${star("", 746, 84)}${star("gl-spk--2", 812, 80)}${star("gl-spk--3", 778, 60)}
+        </svg>
+      </div></div>
+      <div class="page-head dash-hello gl-hello">
+        <div>
+          <p class="eyebrow">Overview / ${dashToday()}</p>
+          <h2>안녕하세요${nm}</h2>
+          <p class="dash-hello__hi">오늘 아지트 정원은 진행 중 이슈 <b>${open}건</b>이에요.</p>
+        </div>
+      </div>
+    </div>`;
   }
   function dashNoticeTile() {
     const list = getNotices(), latest = list[0];

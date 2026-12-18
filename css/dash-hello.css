@@ -2,23 +2,20 @@
 .gl-hero { margin-bottom: 22px; }
 .gl-band {
   position: relative; display: flex; justify-content: center; overflow: hidden;
-  height: clamp(190px, 25vw, 340px); border-radius: 18px; background: #d3e4cb;
+  aspect-ratio: 4 / 1; min-height: 150px; max-height: 360px; /* 새 이미지 기준 가로세로 비율 4:1 (2400x600) */ border-radius: 18px; background: #d3e4cb;
   border: 1px solid #c3d9ba; margin-bottom: 22px; animation: glIn .7s cubic-bezier(.23,1,.32,1) both;
 }
-.gl-stage {
-  position: relative; height: 100%; aspect-ratio: 1800 / 750; flex: none;
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent);
-          mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent);
-}
+.gl-stage { position: absolute; inset: 0; }
 .gl-bg, .gl-fx { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.gl-bg, .gl-wx { object-fit: cover; }
 .gl-hello { margin-bottom: 0; }
 .gl-hello .dash-hello__hi { margin: 10px 0 0; font-size: 14px; color: var(--ink-2); }
 .gl-hello .dash-hello__hi b { color: var(--ink); font-weight: 800; }
 
 .gl-fx * { transform-box: view-box; }
-.gl-mole  { transform-origin: 517px 750px;  animation: glBob 4.4s ease-in-out infinite; }
-.gl-peng  { transform-origin: 1291px 750px; animation: glBob 5.2s ease-in-out -2s infinite; }
-.gl-glint { transform-origin: 614px 516px; animation: glGlint 3.4s ease-in-out infinite; }
+.gl-mole  { transform-origin: 650px 500px;  animation: glBob 4.4s ease-in-out infinite; }
+.gl-peng  { transform-origin: 1298px 500px; animation: glBob 5.2s ease-in-out -2s infinite; }
+.gl-glint { transform-origin: 772px 306px; animation: glGlint 3.4s ease-in-out infinite; }
 
 /* 새싹 : 줄기가 쑥 올라오고 -> 잎이 펴지고 -> 살랑 -> 14초마다 다시 자람 */
 .gl-sway  { transform-origin: 0 0; animation: glSway 3.8s ease-in-out infinite alternate; }
@@ -123,14 +120,6 @@
   100% { opacity: 0; transform: translate(1269.0px, 150.5px) rotate(-18deg); }
 }
 
-/* 비, 눈 오는 날 : 날씨 정보가 비나 눈이면 배너 위로 떨어져요 */
-.gl-rain, .gl-snow { display: none; }
-.gl-band[data-wx="rain"] .gl-rain, .gl-band[data-wx="snow"] .gl-snow { display: block; }
-.gl-drop { animation: glDrop var(--d) linear var(--t) infinite both; }
-.gl-flake { animation: glFlake var(--d) linear var(--t) infinite both; }
-@keyframes glDrop { from { transform: translate(var(--x), -40px); } to { transform: translate(calc(var(--x) - 80px), 790px); } }
-@keyframes glFlake { from { transform: translate(var(--x), -20px); } 50% { transform: translate(calc(var(--x) + 30px), 380px); } to { transform: translate(calc(var(--x) - 10px), 790px); } }
-
 /* 저장, 완료 때 토스트에 새싹이 톡 올라와요 */
 .toast { display: flex; align-items: center; gap: 8px; }
 .toast__sp { width: 22px; height: 22px; flex: none; overflow: visible; }
@@ -143,11 +132,43 @@
 @keyframes spLeaf { from { transform: scale(0) rotate(var(--r)); } to { transform: scale(1) rotate(0); } }
 @media (prefers-reduced-motion: reduce) {
   .gl-letters { clip-path: none; }
-  .gl-chalk, .gl-rain, .gl-snow { display: none; }
+  .gl-chalk { display: none; }
   .toast__sp * { animation: none !important; }
 }
 
 
+/* 날씨 배너 : 비, 눈, 폭염 일러스트로 부드럽게 바뀌어요. 로고 뒤 새싹은 날씨 배너에서도 뿅 올라와요 */
+.gl-wx { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .9s ease; pointer-events: none; }
+.gl-band[data-wx] .gl-wx { opacity: 1; }
+.gl-band[data-wx] .gl-dflt { display: none; }
+.gl-band:not([data-wx]) .gl-wxspr { display: none; }
+.gl-pop  { transform-origin: 1297px 133px; animation: glPop 12s cubic-bezier(.3,1.5,.5,1) calc(.8s - var(--gl-skip, 0s)) infinite both; }
+.gl-sway2 { transform-origin: 1297px 133px; animation: glSway 3.8s ease-in-out infinite alternate; }
+@keyframes glPop {
+  0%, 3% { transform: scale(0, 0); }
+  8% { transform: scale(1.18, 1.38); }
+  11% { transform: scale(.94, .9); }
+  14%, 93% { transform: scale(1, 1); }
+  96% { transform: scale(1.06, .9); }
+  100% { transform: scale(0, 0); }
+}
+@media (prefers-reduced-motion: reduce) { .gl-pop, .gl-sway2 { animation: none; } }
+
 /* 라이트 테마 : 대시보드 바탕을 연한 민트로 */
 :root[data-theme="light"] .main:has(.gl-hero) { --bg: #eaf3e5; --line-soft: #d3e3cc; background: var(--bg); }
 :root[data-theme="light"] .main:has(.gl-hero) .bt:not(.bt--accent):not(.bt--dark) { border-color: #d3e3cc; }
+
+/* 날씨에 따라 화면 바탕 색도 살짝 */
+:root[data-theme="light"] .main:has(.gl-band[data-wx^="rain"]) { --bg: #e8eff4; --line-soft: #d3dfe8; }
+:root[data-theme="light"] .main:has(.gl-band[data-wx="snow"]) { --bg: #eef3f9; --line-soft: #d9e3ee; }
+:root[data-theme="light"] .main:has(.gl-band[data-wx="heat"]) { --bg: #fdf4e3; --line-soft: #efdfbd; }
+:root[data-theme="light"] .main:has(.gl-band[data-wx^="rain"]) .bt:not(.bt--accent):not(.bt--dark) { border-color: #d3dfe8; }
+:root[data-theme="light"] .main:has(.gl-band[data-wx="snow"]) .bt:not(.bt--accent):not(.bt--dark) { border-color: #d9e3ee; }
+:root[data-theme="light"] .main:has(.gl-band[data-wx="heat"]) .bt:not(.bt--accent):not(.bt--dark) { border-color: #efdfbd; }
+
+/* 왼쪽 메뉴도 연한 민트로 (날씨에 따라 같이 물들어요) */
+:root[data-theme="light"] body:has(.gl-hero) .side { background: #f3f8ef; border-right-color: #dce9d5; }
+:root[data-theme="light"] body:has(.gl-band[data-wx^="rain"]) .side { background: #eff4f8; border-right-color: #d8e3ec; }
+:root[data-theme="light"] body:has(.gl-band[data-wx="snow"]) .side { background: #f3f6fb; border-right-color: #dde6f0; }
+:root[data-theme="light"] body:has(.gl-band[data-wx="heat"]) .side { background: #fef8ec; border-right-color: #f0e2c2; }
+:root[data-theme="light"] body:has(.gl-hero) .side .brand { border-bottom-color: rgba(60,100,60,.12); }

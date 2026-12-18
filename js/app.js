@@ -96,53 +96,54 @@
     const d = new Date();
     return `${d.getMonth() + 1}월 ${d.getDate()}일 ${WX_DOW[d.getDay()]}요일`;
   }
-  // 대시보드 첫머리 : GROW LAB 간판 일러스트 (분필로 글씨가 써지고 새싹이 자라고, 두더지 펭귄이 움직이고, 비 오면 물방울)
+  // 대시보드 첫머리 : GROW LAB 배너 (온실 배경 + 칠판 간판에 분필로 글씨가 써지고 새싹이 뿅 올라오고, 두더지 펭귄이 움직임) + 날씨별 배너(비, 눈, 폭염)
+  // 날씨에 맞춰 교체 : 비 / 눈 / 폭염(체감 33도 이상). 주소 뒤에 ?wx=rain|snow|heat 를 붙이면 미리 볼 수 있어요
   let _glT0 = 0, _glKind = "";
-  function glKindOf(code) {
+  const GL_FORCE = (() => { try { return new URLSearchParams(location.search).get("wx") || ""; } catch (e) { return ""; } })();
+  function glKindOf(code, feel) {
+    if (GL_FORCE) return GL_FORCE;
     if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95) return "rain";
     if ((code >= 71 && code <= 77) || code === 85 || code === 86) return "snow";
+    if (feel >= 33) return "heat";
     return "";
   }
-  function glWeather(code) {
-    _glKind = glKindOf(code);
+  const glSrc = (k) => k ? `img/growlab/wx-${k}.webp?v=20261218e` : "";
+  function glWeather(code, feel) {
+    _glKind = glKindOf(code, feel);
     const b = document.querySelector(".gl-band");
-    if (b) { if (_glKind) b.dataset.wx = _glKind; else delete b.dataset.wx; }
-  }
-  function glWeatherFx() {
-    let rain = "", snow = "";
-    for (let i = 0; i < 46; i++) {
-      const x = (i * 41 + (i % 3) * 23) % 1900, d = (0.8 + (i % 5) * 0.12).toFixed(2), t = (-((i * 37) % 17) / 10).toFixed(1);
-      rain += `<line class="gl-drop" x1="0" y1="0" x2="-12" y2="44" stroke="#4a90d0" stroke-width="5" stroke-linecap="round" opacity=".7" style="--x:${x}px;--d:${d}s;--t:${t}s"/>`;
-    }
-    for (let i = 0; i < 44; i++) {
-      const x = (i * 43 + (i % 4) * 31) % 1800, d = (7 + (i % 6)).toFixed(1), t = (-((i * 53) % 90) / 10).toFixed(1), r = (5 + (i % 5) * 1.5).toFixed(1);
-      snow += `<circle class="gl-flake" r="${r}" fill="#fff" stroke="#c7d7e6" stroke-width="1" opacity=".9" style="--x:${x}px;--d:${d}s;--t:${t}s"/>`;
-    }
-    return `<g class="gl-rain">${rain}</g><g class="gl-snow">${snow}</g>`;
+    if (!b) return;
+    const im = b.querySelector(".gl-wx");
+    if (_glKind) { if (im) im.src = glSrc(_glKind); b.dataset.wx = _glKind; }
+    else delete b.dataset.wx;
   }
   function dashHello() {
     const who = currentUser(), nm = who && who.indexOf("링키지랩") < 0 ? `, ${esc(who)}님` : "";
     const open = dashIssueStats().open;
     if (!_glT0) _glT0 = Date.now();
     const skip = ((Date.now() - _glT0) / 1000).toFixed(2); // 다시 그려져도 글씨 쓰기가 처음부터 반복되지 않게
-    const wc = wxCache(), kind = wc && wc.cur ? glKindOf(wc.cur.weather_code) : _glKind;
+    const wc = wxCache(), kind = wc && wc.cur ? glKindOf(wc.cur.weather_code, wc.cur.apparent_temperature) : (GL_FORCE || _glKind);
     const star = (c, x, y) => `<path class="gl-spk ${c}" transform="translate(${x} ${y})" fill="#fff4b8" d="M0-8L2-2 8 0 2 2 0 8-2 2-8 0-2-2Z"/>`;
     return `<div class="gl-hero">
       <div class="gl-band"${kind ? ` data-wx="${kind}"` : ""} style="--gl-skip:${skip}s"><div class="gl-stage">
-        <img class="gl-bg" src="img/growlab/banner-blank.webp?v=20261218b" width="1800" height="750" alt="GROW LAB by Linkagelab">
-        <svg class="gl-fx" viewBox="0 0 1800 750" aria-hidden="true">
-          <image class="gl-letters" href="img/growlab/letters.webp?v=20261218b" x="553" y="104" width="694" height="109"/>
-          <g class="gl-mole"><image href="img/growlab/mole.webp?v=20261218a" x="345" y="340" width="345" height="410"/>
-            <path class="gl-glint" d="M614 506C620 512 620 520 614 526C608 520 608 512 614 506Z" fill="#fff"/></g>
-          <image class="gl-peng" href="img/growlab/penguin.webp?v=20261218a" x="1137" y="396" width="308" height="354"/>
-          <g transform="translate(778 107)"><g class="gl-sway">
-            <path class="gl-stem" d="M0 1V-11" stroke="#fbf7e8" stroke-width="3.4" stroke-linecap="round" fill="none"/>
-            <path class="gl-leaf gl-leaf--l" d="M0 -9C-3 -17 -13 -25 -24 -23C-23 -13 -12 -8 0 -9Z" fill="#6bb33c" stroke="#fbf7e8" stroke-width="2.4" stroke-linejoin="round"/>
-            <path class="gl-leaf gl-leaf--r" d="M0 -9C3 -17 13 -25 24 -23C23 -13 12 -8 0 -9Z" fill="#6bb33c" stroke="#fbf7e8" stroke-width="2.4" stroke-linejoin="round"/>
-          </g></g>
-          ${star("", 746, 84)}${star("gl-spk--2", 812, 80)}${star("gl-spk--3", 778, 60)}
-          <g class="gl-chalk"><rect x="-6" y="-64" width="12" height="64" rx="4" fill="#fbf7e8" stroke="#cfc8ac" stroke-width="2"/><rect x="-6" y="-18" width="12" height="18" rx="4" fill="#fff"/></g>
-          ${glWeatherFx()}
+        <img class="gl-bg" src="img/growlab/banner-default.webp?v=20261218e" width="2000" height="500" alt="GROW LAB by Linkagelab">
+        <img class="gl-wx" alt=""${kind ? ` src="${glSrc(kind)}"` : ""} decoding="async">
+        <svg class="gl-fx" viewBox="0 0 2000 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <g class="gl-dflt">
+            <g class="gl-mole"><image href="img/growlab/mole.webp?v=20261218e" x="500" y="226" width="300" height="274"/>
+              <path class="gl-glint" d="M772 296C778 302 778 310 772 316C766 310 766 302 772 296Z" fill="#fff"/></g>
+            <image class="gl-peng" href="img/growlab/penguin.webp?v=20261218e" x="1188" y="222" width="220" height="278"/>
+            <g transform="translate(702 14) scale(.66) translate(-450 -22)">
+              <image class="gl-letters" href="img/growlab/letters.webp?v=20261218b" x="553" y="104" width="694" height="109"/>
+              <g transform="translate(778 107)"><g class="gl-sway">
+                <path class="gl-stem" d="M0 1V-11" stroke="#fbf7e8" stroke-width="3.4" stroke-linecap="round" fill="none"/>
+                <path class="gl-leaf gl-leaf--l" d="M0 -9C-3 -17 -13 -25 -24 -23C-23 -13 -12 -8 0 -9Z" fill="#6bb33c" stroke="#fbf7e8" stroke-width="2.4" stroke-linejoin="round"/>
+                <path class="gl-leaf gl-leaf--r" d="M0 -9C3 -17 13 -25 24 -23C23 -13 12 -8 0 -9Z" fill="#6bb33c" stroke="#fbf7e8" stroke-width="2.4" stroke-linejoin="round"/>
+              </g></g>
+              ${star("", 746, 84)}${star("gl-spk--2", 812, 80)}${star("gl-spk--3", 778, 60)}
+              <g class="gl-chalk"><rect x="-6" y="-64" width="12" height="64" rx="4" fill="#fbf7e8" stroke="#cfc8ac" stroke-width="2"/><rect x="-6" y="-18" width="12" height="18" rx="4" fill="#fff"/></g>
+            </g>
+          </g>
+          <g class="gl-wxspr"><g class="gl-pop"><g class="gl-sway2"><image href="img/growlab/sprout.webp?v=20261218e" x="1247" y="47" width="104" height="89"/></g></g></g>
         </svg>
       </div></div>
       <div class="page-head dash-hello gl-hello">
@@ -294,7 +295,7 @@
     const body = document.getElementById("wxBody");
     if (!body || !cur) return;
     const [ico, label] = wxCode(cur.weather_code);
-    glWeather(cur.weather_code);
+    glWeather(cur.weather_code, cur.apparent_temperature);
     const t = Math.round(cur.temperature_2m);
     const f = Math.round(cur.apparent_temperature);
     body.innerHTML = `

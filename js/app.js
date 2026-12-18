@@ -107,7 +107,7 @@
     if (feel >= 33) return "heat";
     return "";
   }
-  const glSrc = (k) => k ? `img/growlab/wx-${k}.webp?v=20261218f` : "";
+  const glSrc = (k) => k ? `img/growlab/wx-${k}.webp?v=20261218g` : "";
   function glWeather(code, feel) {
     _glKind = glKindOf(code, feel);
     const b = document.querySelector(".gl-band");
@@ -125,13 +125,13 @@
     const star = (c, x, y, f) => `<path class="gl-spk ${c}" transform="translate(${x} ${y})" fill="${f || "#fff4b8"}" d="M0-8L2-2 8 0 2 2 0 8-2 2-8 0-2-2Z"/>`;
     return `<div class="gl-hero">
       <div class="gl-band"${kind ? ` data-wx="${kind}"` : ""} style="--gl-skip:${skip}s"><div class="gl-stage">
-        <img class="gl-bg" src="img/growlab/banner-default.webp?v=20261218f" width="2000" height="500" alt="GROW LAB by Linkagelab">
+        <img class="gl-bg" src="img/growlab/banner-default.webp?v=20261218g" width="2000" height="500" alt="GROW LAB by Linkagelab">
         <img class="gl-wx" alt=""${kind ? ` src="${glSrc(kind)}"` : ""} decoding="async">
         <svg class="gl-fx" viewBox="0 0 2000 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
           <g class="gl-chars">
-            <g class="gl-mole"><image href="img/growlab/mole.webp?v=20261218f" x="500" y="226" width="300" height="274"/>
+            <g class="gl-mole"><image href="img/growlab/mole.webp?v=20261218g" x="500" y="226" width="300" height="274"/>
               <path class="gl-glint" d="M772 296C778 302 778 310 772 316C766 310 766 302 772 296Z" fill="#fff"/></g>
-            <image class="gl-peng" href="img/growlab/penguin.webp?v=20261218f" x="1188" y="222" width="220" height="278"/>
+            <image class="gl-peng" href="img/growlab/penguin.webp?v=20261218g" x="1188" y="222" width="220" height="278"/>
           </g>
           <g class="gl-signg" transform="translate(702 14) scale(.66) translate(-450 -22)">
               <image class="gl-letters" href="img/growlab/letters.webp?v=20261218b" x="553" y="104" width="694" height="109"/>
@@ -143,15 +143,15 @@
               ${star("", 746, 84)}${star("gl-spk--2", 812, 80)}${star("gl-spk--3", 778, 60)}
               <g class="gl-chalk"><rect x="-6" y="-64" width="12" height="64" rx="4" fill="#fbf7e8" stroke="#cfc8ac" stroke-width="2"/><rect x="-6" y="-18" width="12" height="18" rx="4" fill="#fff"/></g>
           </g>
-          <g class="gl-logog" transform="translate(670 56) scale(.95) translate(-553 -104)">
-              <image class="gl-letters" href="img/growlab/logo-letters.webp?v=20261218f" x="543" y="94" width="714" height="129"/>
+          <g class="gl-logog" transform="translate(1578 20) scale(.55) translate(-553 -104)">
+              <image class="gl-letters" href="img/growlab/logo-letters.webp?v=20261218g" x="543" y="94" width="714" height="129"/>
               <g transform="translate(778 107)"><g class="gl-sway">
                 <path class="gl-stem" d="M0 1V-11" stroke="#14451f" stroke-width="3.6" stroke-linecap="round" fill="none"/>
                 <path class="gl-leaf gl-leaf--l" d="M0 -9C-3 -17 -13 -25 -24 -23C-23 -13 -12 -8 0 -9Z" fill="#8bd13f" stroke="#14451f" stroke-width="2.6" stroke-linejoin="round"/>
                 <path class="gl-leaf gl-leaf--r" d="M0 -9C3 -17 13 -25 24 -23C23 -13 12 -8 0 -9Z" fill="#8bd13f" stroke="#14451f" stroke-width="2.6" stroke-linejoin="round"/>
               </g></g>
               ${star("", 746, 84, "#ffd84d")}${star("gl-spk--2", 812, 80, "#ffd84d")}${star("gl-spk--3", 778, 60, "#ffd84d")}
-              <image class="gl-sub" href="img/growlab/logo-sub.webp?v=20261218f" x="765" y="213" width="270" height="46"/>
+              <image class="gl-sub" href="img/growlab/logo-sub.webp?v=20261218g" x="765" y="213" width="270" height="46"/>
           </g>
         </svg>
       </div></div>

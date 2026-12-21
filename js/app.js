@@ -96,7 +96,7 @@
     const d = new Date();
     return `${d.getMonth() + 1}월 ${d.getDate()}일 ${WX_DOW[d.getDay()]}요일`;
   }
-  // 대시보드 첫머리 : GROW LAB 배너 (칠판 간판에 분필로 글씨가 써지고 새싹이 뿅 올라와요. 기본 배너는 두더지 펭귄이 움직임) + 날씨별 배너(비, 눈, 폭염, 모두 같은 칠판 간판)
+  // 대시보드 첫머리 : 메인 칠판 간판은 GROWPHY (칠판 간판에 분필로 글씨가 써지고 새싹이 뿅 올라와요. 기본 배너는 두더지 펭귄이 움직임) + 날씨별 배너(비, 눈, 폭염, 모두 같은 칠판 간판)
   // 날씨에 맞춰 교체 : 비 / 눈 / 폭염(체감 33도 이상). 주소 뒤에 ?wx=rain|snow|heat 를 붙이면 미리 볼 수 있어요
   let _glT0 = 0, _glKind = "";
   const GL_FORCE = (() => { try { return new URLSearchParams(location.search).get("wx") || ""; } catch (e) { return ""; } })();
@@ -125,7 +125,7 @@
     const star = (c, x, y, f) => `<path class="gl-spk ${c}" transform="translate(${x} ${y})" fill="${f || "#fff4b8"}" d="M0-8L2-2 8 0 2 2 0 8-2 2-8 0-2-2Z"/>`;
     return `<div class="gl-hero">
       <div class="gl-band"${kind ? ` data-wx="${kind}"` : ""} style="--gl-skip:${skip}s"><div class="gl-stage">
-        <img class="gl-bg" src="img/growlab/banner-default.webp?v=20261218g" width="2000" height="500" alt="GROW LAB by Linkagelab">
+        <img class="gl-bg" src="img/growlab/banner-default.webp?v=20261218g" width="2000" height="500" alt="GROWPHY by Linkagelab">
         <img class="gl-wx" alt=""${kind ? ` src="${glSrc(kind)}"` : ""} decoding="async">
         <svg class="gl-fx" viewBox="0 0 2000 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
           <g class="gl-chars">
@@ -134,7 +134,7 @@
             <image class="gl-peng" href="img/growlab/penguin.webp?v=20261218g" x="1188" y="222" width="220" height="278"/>
           </g>
           <g class="gl-signg" transform="translate(702 14) scale(.66) translate(-450 -22)">
-              <image class="gl-letters" href="img/growlab/letters.webp?v=20261218b" x="553" y="104" width="694" height="109"/>
+              <image class="gl-letters" href="img/growlab/letters-growphy.webp?v=20261221a" x="553" y="104" width="694" height="109"/>
               <g transform="translate(778 107)"><g class="gl-sway">
                 <path class="gl-stem" d="M0 1V-11" stroke="#fbf7e8" stroke-width="3.4" stroke-linecap="round" fill="none"/>
                 <path class="gl-leaf gl-leaf--l" d="M0 -9C-3 -17 -13 -25 -24 -23C-23 -13 -12 -8 0 -9Z" fill="#6bb33c" stroke="#fbf7e8" stroke-width="2.4" stroke-linejoin="round"/>
